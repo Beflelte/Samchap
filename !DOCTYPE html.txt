@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎰 Samchap</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        :root {
+            --vermelho: #b22222;
+            --vermelho-escuro: #8b1a1a;
+            --bege: #f5f0e1;
+            --dourado: #d4af37;
+            --dourado-claro: #f0d760;
+        }
+        body {
+            background: linear-gradient(135deg, #4a1515, #2c0a0a);
+            background-image: 
+                linear-gradient(135deg, #4a1515 0%, #2c0a0a 50%, #3d1212 100%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23d4af37' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            color: var(--bege);
+            min-height: 100vh;
+        }
+        header {
+            background: linear-gradient(180deg, rgba(140,20,20,0.95), rgba(90,10,10,0.95));
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            border-bottom: 3px solid var(--dourado);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+        .logo {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--dourado);
+            text-shadow: 0 0 10px rgba(212,175,55,0.6);
+        }
+        .saldo-box {
+            background: linear-gradient(135deg, var(--dourado), #b8962c);
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c0a0a;
+            border: 2px solid #fff;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 25px 20px; }
+        .boas-vindas {
+            text-align: center;
+            padding: 35px 20px;
+            background: rgba(245,240,225,0.08);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border: 2px solid rgba(212,175,55,0.3);
+        }
+        .boas-vindas h1 { font-size: 42px; color: var(--dourado); margin-bottom: 10px; }
+        .subtitulo { color: #ddd; font-size: 17px; }
+        .aviso-obrigatorio {
+            color: #ffcc00;
+            font-size: 14px;
+            margin: 8px 0 15px;
+            font-weight: 500;
+        }
+        .campo-obrigatorio::after {
+            content: " *";
+            color: #ff6666;
+            font-weight: bold;
+        }
+        .jogos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        .jogo-card {
+            background: linear-gradient(145deg, #5a1a1a, #3a0f0f);
+            border-radius: 16px;
+            padding: 28px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid var(--dourado);
+        }
+        .jogo-card:hover { transform: translateY(-8px); box-shadow: 0 10px 30px rgba(212,175,55,0.2); }
+        .jogo-icone { font-size: 48px; }
+        .jogo-card h3 { font-size: 22px; margin: 10px 0; color: var(--dourado); }
+        .jogo-card p { color: #ddd; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(20,5,5,0.92);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 200;
+        }
+        .modal.ativo { display: flex; }
+        .modal-conteudo {
+            background: linear-gradient(160deg, #4a1212, #2d0a0a);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 550px;
+            width: 100%;
+            border: 3px solid var(--dourado);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-conteudo h2 { color: var(--dourado); text-align: center; margin-bottom: 20px; }
+        .fechar { float: right; font-size: 28px; cursor: pointer; color: #aaa; }
+        .fechar:hover { color: var(--dourado); }
+        label { display: block; margin: 12px 0 5px; }
+        input, button, select {
+            width: 100%;
+            padding: 12px;
+            margin: 6px 0;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+        }
+        input, select { background: rgba(255,255,255,0.9); color: #2c0a0a; }
+        input:focus, select:focus { outline: 2px solid var(--dourado); }
+        input[type="file"] {
+            background: rgba(255,255,255,0.9);
+            color: #2c0a0a;
+            padding: 8px 12px;
+        }
+        button {
+            background: linear-gradient(90deg, var(--dourado), #b8962c);
+            color: #2c0a0a;
+            font-weight: bold;
+            cursor: pointer;
+            border: 2px solid #fff;
+            margin-top: 10px;
+        }
+        button:hover { transform: scale(1.02); }
+        .btn-verde { background: linear-gradient(90deg, #228b22, #176617); color: white; }
+        .btn-vermelho { background: linear-gradient(90deg, #b22222, #7a1515); color: white; }
+        .menu-pontos { position: fixed; bottom: 25px; right: 25px; z-index: 150; }
+        .menu-btn {
+            width: 55px; height: 55px; border-radius: 50%;
+            background: linear-gradient(145deg, var(--dourado), #b8962c);
+            font-size: 26px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+        .menu-btn:hover { transform: scale(1.1); }
+        .menu-opcoes {
+            display: none;
+            position: absolute;
+            bottom: 65px;
+            right: 0;
+            background: #3a0f0f;
+            border-radius: 12px;
+            padding: 8px 0;
+            min-width: 200px;
+            border: 2px solid var(--dourado);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+        }
+        .menu-pontos.aberto .menu-opcoes { display: block; }
+        .menu-opcoes button {
+            background: transparent;
+            color: white;
+            border: none;
+            text-align: left;
+            padding: 12px 18px;
+            margin: 0;
+            border-radius: 0;
+        }
+        .menu-opcoes button:hover { background: rgba(212,175,55,0.15); transform: none; }
+        .escondido { display: none !important; }
+        .solicitacao { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; margin: 10px 0; border-left: 4px solid var(--dourado); }
+        .grade-mines { display: grid; grid-template-columns: repeat(5, 50px); gap: 5px; justify-content: center; margin: 15px 0; }
+        .mina-celula { width: 50px; height: 50px; background: #5a2020; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; border: 2px solid var(--dourado); }
+        .mina-celula.estrela { background: #228b22; }
+        .mina-celula.bomba { background: #b22222; }
+        .roleta-caixa { height: 80px; overflow: hidden; border-radius: 10px; background: #1a0505; margin: 15px 0; border: 3px solid var(--dourado); }
+        .roleta-numeros { display: flex; transition: 4s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
+        .roleta-num { min-width: 70px; height: 80px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: bold; }
+        .roleta-vermelho { background: #d62828; }
+        .roleta-preto { background: #222; }
+        .roleta-verde { background: #22aa44; }
+        .cartas { display: flex; justify-content: center; gap: 10px; margin: 15px 0; }
+        .carta { width: 80px; height: 110px; background: white; color: black; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 22px; font-weight: bold; border: 2px solid var(--dourado); }
+        .carta.virada { background: #b22222; color: transparent; }
+        .slots-tela { display: flex; justify-content: center; gap: 10px; margin: 20px 0; }
+        .slot-coluna { width: 85px; height: 85px; background: white; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 38px; border: 3px solid var(--dourado); }
+        .raspadinha-area { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+        .raspa-bloco { width: 70px; height: 70px; background: var(--dourado); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; color: #2c0a0a; cursor: pointer; }
+        .raspa-bloco.revelado { background: #5a2020; color: white; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="logo">🎰 Samchap</div>
+    <div class="saldo-box">Saldo: R$ <span id="saldo">0,00</span></div>
+</header>
+<div class="container">
+    <div id="telaLogin" class="boas-vindas">
+        <h1>🎰 Bem-vindo ao Samchap</h1>
+        <p class="subtitulo">Preencha todos os campos abaixo para entrar:</p>
+        <p class="aviso-obrigatorio">* Campos obrigatórios</p>
+        <div class="modal-conteudo" style="max-width:450px; margin:25px auto;">
+            <label class="campo-obrigatorio">Seu ID:</label>
+            <input type="text" id="campoId" placeholder="Digite seu ID">
+            
+            <label class="campo-obrigatorio">Discord:</label>
+            <input type="text" id="campoDiscord" placeholder="Ex: nome#1234 ou @usuario">
+            
+            <label class="campo-obrigatorio">Print do Saldo:</label>
+            <input type="file" id="campoPrint" accept="image/*">
+            
+            <button onclick="entrarCassino()">✅ Entrar no Cassino</button>
+        </div>
+    </div>
+
+    <div id="telaPrincipal" class="escondido">
+        <div class="boas-vindas">
+            <h1>🎰 Samchap</h1>
+            <p class="subtitulo">A sorte está ao seu lado! Escolha seu jogo 👇</p>
+        </div>
+        <div class="jogos-grid">
+            <div class="jogo-card" onclick="abrirJogo('roleta')">
+                <div class="jogo-icone">🎡</div>
+                <h3>Roleta</h3>
+                <p>Vermelho, Preto ou Verde</p>
+            </div>
+            <div class="jogo-card" onclick="abrirJogo('blackjack')">
+                <div class="jogo-icone">🃏</div>
+                <h3>Blackjack</h3>
+                <p>Chegue perto de 21</p>
+            </div>
+            <div class="jogo-card" onclick="abrirJogo('mines')">
+                <div class="jogo-icone">💎</div>
+                <h3>Mines</h3>
+                <p>Fuja das bombas</p>
+            </div>
+            <div class="jogo-card" onclick="abrirJogo('slots')">
+                <div class="jogo-icone">🎰</div>
+                <h3>Slots</h3>
+                <p>Alinhe e ganhe</p>
+            </div>
+            <div class="jogo-card" onclick="abrirJogo('raspa')">
+                <div class="jogo-icone">🎫</div>
+                <h3>Raspadinha</h3>
+                <p>Raspe e veja</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="menu-pontos" id="menu">
+    <div class="menu-btn" onclick="alternarMenu()">⋮</div>
+    <div class="menu-opcoes">
+        <button onclick="abrir('modalDeposito')">💰 Depositar</button>
+        <button onclick="abrir('modalSaque')">💸 Sacar</button>
+        <button onclick="abrir('modalAdmin')">🔐 Admin</button>
+        <button onclick="abrir('modalSolicitacoes')">📋 Solicitações</button>
+    </div>
+</div>
+
+<div class="modal" id="modalDeposito">
+    <div class="modal-conteudo">
+        <span class="fechar" onclick="fechar('modalDeposito')">&times;</span>
+        <h2>💰 Depósito</h2>
+        <label>Valor R$:</label>
+        <input type="number" id="valDep" min="1" step="0.01">
+        <button onclick="enviarDeposito()">Enviar Solicitação</button>
+    </div>
+</div>
+
+<div class="modal" id="modalSaque">
+    <div class="modal-conteudo">
+        <span class="fechar" onclick="fechar('modalSaque')">&times;</span>
+        <h2>💸 Saque</h2>
+        <label>Valor R$:</label>
+        <input type="number" id="valSaque" min="1" step="0.01">
+        <label>Seu Nome:</label>
+        <input type="text" id="nomeSaque">
+        <button onclick="enviarSaque()">Enviar Solicitação</button>
+    </div>
+</div>
+
+<div class="modal" id="modalAdmin">
+    <div class="modal-conteudo">
+        <span class="fechar" onclick="fechar('modalAdmin')">&times;</span>
+        <h2>🔐 Painel Administrativo</h2>
+        <label>Senha Mestra:</label>
+        <input type="password" id="senhaAdmin" placeholder="Digite a senha">
+        <button onclick="logarAdmin()">Entrar</button>
+    </div>
+</div>
+
+<div class="modal" id="modalSolicitacoes">
+    <div class="modal-conteudo">
+        <span class="fechar" onclick="fechar('modalSolicitacoes')">&times;</span>
+        <h2>📋 Solicitações Pendentes</h2>
+        <div id="areaSolicitacoes"></div>
+    </div>
+</div>
+
+<div class="modal" id="modalRoleta">
+    <div class="modal-conteudo">
+        <span class="fechar" onclick="fechar('modalRoleta')">&times;</span>
+        <h2>🎡 Roleta</h2>
+        <div class="roleta-caixa"><div class="roleta-numeros" id="roletaN"></div></div>
+        <p style="text-align:center; font-size:22px;">Resultado: <span id="resRoleta">-</span></p>
+        <input type="number" id="apostaR" placeholder="Valor da aposta" min="1">
+        <select id="opR">
+            <option value="vermelho">🔴 Vermelho (2x)</option>
+            <option value="preto">⚫ Preto (2x)</option>
+            <option value="verde">🟢 Verde (14x)</option>
+        </select>
+        <button onclick="girarRoleta()">Girar!</button>
+    </div>
+</div>
+
+<div class="modal" id="modalBlackjack">
+    <div class="modal-conteudo">
+        <span class="fechar" onclick="fechar('modalBlackjack')">&times;</span>
+        <h2>🃏 Blackjack</h2>
+        <p>Suas cartas: <span id="pJ">0</span></p>
+        <div class="cartas" id="cJ"></div>
+        <p>Mesa: <span id="pC">0</span></p>
+        <div class="cartas" id="cC"></div>
+        <p id="resBJ" style="font-size:18px; font-weight:bold;"></p>
+        <input type="number" id="apostaBJ" placeholder="Valor da aposta" min="1">
+        <button id="btnPedir" class="btn-verde escondido" onclick="pedir()">Pedir Carta</button>
+        <button id="btnParar" class="btn-vermelho escondido" onclick="parar()">Parar</button>
+    </div>
+</div>
+
+<div class="modal" id="modalMines">
+    <div class="modal-conteudo">
+        <span class="fechar" onclick="fechar('modalMines')">&times;</span>
+        <h2>💎 Mines</h2>
+        <p>Bombas: 3 | Multiplicador: <span id="mult">1.00x</span></p>
+        <div class="grade-mines" id="grade"></div>
+        <input type="number" id="apostaM" placeholder="Valor da aposta" min="1">
+        <button onclick="iniciarMines()">Começar Jogo</button>
+        <button id="btnRetirar" class="btn-verde escondido" onclick="retirar()">Retirar Saldo</button>
+    </div>
+</div>
+
+<div class="modal" id="modalSlots">
+    <div class="modal-conteudo">
+        <span class="fechar" onclick="fechar('modalSlots')">&times;</span>
+        <h2>🎰 Slots</h2>
+        <div class="slots-tela">
+            <div class="slot-coluna" id="s1">🍒</div>
+            <div class="slot-coluna" id="s2">🍋</div>
+            <div class="slot-coluna" id="s3">⭐</div>
+        </div>
+        <p id="resS" style="font-size:20px; text-align:center; font-weight:bold;"></p>
+        <input type="number" id="apostaS" placeholder="Valor da aposta" min="1">
+        <button onclick="girarSlots()">Girar!</button>
+    </div>
+</div>
+
+<div class="modal" id="modalRaspa">
+    <div class="modal-conteudo">
+        <span class="fechar" onclick="fechar('modalRaspa')">&times;</span>
+        <h2>🎫 Raspadinha</h2>
+        <p>Raspe 3 símbolos iguais = Ganhou!</p>
+        <div class="raspadinha-area" id="areaR"></div>
+        <p id="resR" style="font-size:20px; text-align:center; font-weight:bold;"></p>
+        <input type="number" id="apostaRaspa" placeholder="Valor da aposta" min="1">
+        <button onclick="comprarRaspa()">Comprar Cartela</button>
+    </div>
+</div>
+
+<script>
+const SENHA_MESTRA = "SampaSamchapEBeflelte";
+let usuario = {id:"", discord:"", saldo:0.00, printNome:""};
+let solicitacoes = [];
+
+function salvar() {
+    localStorage.setItem("samchap_dados_novos", JSON.stringify({usuario, solicitacoes}));
+}
+
+function carregar() {
+    const d = localStorage.getItem("samchap_dados_novos");
+    if(d) {
+        const p = JSON.parse(d);
+        usuario = p.usuario;
+        solicitacoes = p.solicitacoes || [];
+        entrarNaConta();
+    }
+    atualizarSaldo();
+}
+
+function atualizarSaldo() {
+    document.getElementById("saldo").textContent = usuario.saldo.toFixed(2).replace(".", ",");
+}
+
+function entrarCassino() {
+    const id = document.getElementById("campoId").value.trim();
+    const discord = document.getElementById("campoDiscord").value.trim();
+    const print = document.getElementById("campoPrint").files[0];
+    
+    if(!id) { alert("⚠️ Digite seu ID!"); return; }
+    if(!discord) { alert("⚠️ Digite seu Discord!"); return; }
+    if(!print) { alert("⚠️ Envie o print do saldo!"); return; }
+    
+    usuario.id = id;
+    usuario.discord = discord;
+    usuario.printNome = print.name;
+    usuario.saldo = 0;
+    salvar();
+    entrarNaConta();
+    alert("✅ Entrou com sucesso! Bem-vindo ao Samchap!");
+}
+
+function entrarNaConta() {
+    document.getElementById("telaLogin").classList.add("escondido");
+    document.getElementById("telaPrincipal").classList.remove("escondido");
+}
+
+function alternarMenu() {
+    document.getElementById("menu").classList.toggle("aberto");
+}
+
+function fecharTodosModais() {
+    document.querySelectorAll(".modal").forEach(m => m.classList.remove("ativo"));
+    document.getElementById("menu").classList.remove("aberto");
+}
+
+function abrir(idModal) {
+    fecharTodosModais();
+    document.getElementById(idModal).classList.add("ativo");
+}
+
+function fechar(idModal) {
+    document.getElementById(idModal).classList.remove("ativo");
+}
+
+function enviarDeposito() {
+    const valor = parseFloat(document.getElementById("valDep").value);
+    if(!valor || valor <= 0) { alert("⚠️ Digite um valor válido!"); return; }
+    solicitacoes.push({tipo: "deposito", valor, usuarioId: usuario.id, data: new Date().toLocaleString("pt-BR")});
+    salvar();
+    alert("✅ Solicitação enviada! Aguarde aprovação.");
+    fechar("modalDeposito");
+    document.getElementById("valDep").value = "";
+}
+
+function enviarSaque() {
+    const valor = parseFloat(document.getElementById("valSaque").value);
+    const nome = document.getElementById("nomeSaque").value.trim();
+    if(!valor || valor <= 0) { alert("⚠️ Digite um valor válido!"); return; }
+    if(valor > usuario.saldo) { alert("⚠️ Saldo insuficiente!"); return; }
+    if(!nome) { alert("⚠️ Digite seu nome!"); return; }
+    solicitacoes.push({tipo: "saque", valor, nome, usuarioId: usuario.id, data: new Date().toLocaleString("pt-BR")});
+    salvar();
+    alert("✅ Solicitação enviada! Aguarde aprovação.");
+    fechar("modalSaque");
+    document.getElementById("valSaque").value = "";
+    document.getElementById("nomeSaque").value = "";
+}
+
+function logarAdmin() {
+    const s = document.getElementById("senhaAdmin").value.trim();
+    if(s === SENHA_MESTRA) {
+        fechar("modalAdmin");
+        abrir("modalSolicitacoes");
+        listarSolicitacoes();
+    } else {
+        alert("❌ Senha incorreta!");
+    }
+}
+
+function listarSolicitacoes() {
+    const area = document.getElementById("areaSolicitacoes");
+    if(solicitacoes.length === 0) {
+        area.innerHTML = "<p style='text-align:center; color:#aaa;'>✅ Nenhuma solicitação pendente.</p>";
+        return;
+    }
+    area.innerHTML = "";
+    solicitacoes.forEach((sol, idx) => {
+        const div = document.createElement("div");
+        div.className = "solicitacao";
+        div.innerHTML = `
+            <p><strong>Tipo:</strong> ${sol.tipo === "deposito" ? "💰 Depósito" : "💸 Saque"}</p>
+            <p><strong>Usuário:</strong> ${sol.usuarioId}</p>
+            <p><strong>Valor:</strong> R$ ${sol.valor.toFixed(2).replace(".", ",")}</p>
+            ${sol.nome ? `<p><strong>Nome:</strong> ${sol.nome}</p>` : ""}
+            <p><strong>Data:</strong> ${sol.data}</p>
+            <button class="btn-verde" onclick="aprovar(${idx})">✅ Aprovar</button>
+            <button class="btn-vermelho" onclick="negar(${idx})">❌ Negar</button>
+        `;
+        area.appendChild(div);
+    });
+}
+
+function aprovar(idx) {
+    const sol = solicitacoes[idx];
+    if(sol.tipo === "deposito") {
+        usuario.saldo += sol.valor;
+    } else {
+        usuario.saldo -= sol.valor;
+    }
+    solicitacoes.splice(idx, 1);
+    salvar();
+    atualizarSaldo();
+    listarSolicitacoes();
+    alert("✅ Aprovado! Saldo atualizado.");
+}
+
+function negar(idx) {
+    solicitacoes.splice(idx, 1);
+    salvar();
+    listarSolicitacoes();
+    alert("❌ Negado!");
+}
+
+function abrirJogo(nome) {
+    const valorAposta = prompt("Digite o valor da aposta:");
+    if(!valorAposta) return;
+    const val = parseFloat(valorAposta);
+    if(isNaN(val) || val <= 0 || val > usuario.saldo) { alert("Valor inválido!"); return; }
+
+    if(nome === "roleta") {
+        abrir("modalRoleta");
+        document.getElementById("apostaR").value = val;
+    } else if(nome === "blackjack") {
+        abrir("modalBlackjack");
+        document.getElementById("apostaBJ").value = val;
+        iniciarBJ(val);
+    } else if(nome === "mines") {
+        abrir("modalMines");
+        document.getElementById("apostaM").value = val;
+    } else if(nome === "slots") {
+        abrir("modalSlots");
+        document.getElementById("apostaS").value = val;
+    } else if(nome === "raspa") {
+        abrir("modalRaspa");
+        document.getElementById("apostaRaspa").value = val;
+    }
+}
+
+const numerosRoleta = [
+    {n:0, cor:"verde"},
+    {n:32, cor:"vermelho"},{n:15, cor:"preto"},{n:19, cor:"vermelho"},{n:4, cor:"preto"},
+    {n:21, cor:"vermelho"},{n:2, cor:"preto"},{n:25, cor:"vermelho"},{n:17, cor:"preto"},{n:34, cor:"vermelho"},
+    {n:6, cor:"preto"},{n:27, cor:"vermelho"},{n:13, cor:"preto"},{n:36, cor:"vermelho"},{n:11, cor:"preto"},
+    {n:30, cor:"vermelho"},{n:8, cor:"preto"},{n:23, cor:"vermelho"},{n:10, cor:"preto"},{n:5, cor:"vermelho"},
+    {n:24, cor:"preto"},{n:16, cor:"vermelho"},{n:33, cor:"preto"},{n:1, cor:"vermelho"},{n:20, cor:"preto"},
+    {n:14, cor:"vermelho"},{n:31, cor:"preto"},{n:9, cor:"vermelho"},{n:22, cor:"preto"},{n:18, cor:"vermelho"},
+    {n:29, cor:"preto"},{n:7, cor:"vermelho"},{n:28, cor:"preto"},{n:35, cor:"vermelho"},{n:3, cor:"preto"},{n:26, cor:"vermelho"}
+];
+
+function girarRoleta() {
+    const aposta = parseFloat(document.getElementById("apostaR").value);
+    const escolha = document.getElementById("opR").value;
+    if(!aposta || aposta > usuario.saldo) { alert("Valor inválido!"); return; }
+
+    usuario.saldo -= aposta;
+    atualizarSaldo();
+
+    const roletaN = document.getElementById("roletaN");
+    roletaN.innerHTML = "";
+    numerosRoleta.forEach(item => {
+        const div = document.createElement("div");
+        div.className = `roleta-num roleta-${item.cor}`;
+        div.textContent = item.n;
+        roletaN.appendChild(div);
+    });
+
+    const idxSorteado = Math.floor(Math.random() * numerosRoleta.length);
+    const res = numerosRoleta[idxSorteado];
+
+    roletaN.style.transform = `translateX(-${idxSorteado * 70 + 50}px)`;
+
+    setTimeout(() => {
+        let ganhou = false;
+        let multiplicador = 1;
+        if(escolha === res.cor) {
+            ganhou = true;
+            multiplicador = escolha === "verde" ? 14 : 2;
+            usuario.saldo += aposta * multiplicador;
+        }
+        document.getElementById("resRoleta").innerHTML = 
+            `${res.n} — ${res.cor === "vermelho" ? "🔴" : res.cor === "preto" ? "⚫" : "🟢"} ${ganhou ? `<br>✅ Ganhou R$ ${(aposta * multiplicador).toFixed(2)}!` : "<br>❌ Perdeu!"}`;
+        atualizarSaldo();
+        salvar();
+    }, 4000);
+}
+
+const baralho = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+let cartasJogador = [], cartasMesa = [], valorJ = 0, valorM = 0, apostaBJ = 0, jogoAtivoBJ = true;
+
+function valorCarta(c) {
+    if(c === 'A') return 11;
+    if(['J','Q','K'].includes(c)) return 10;
+    return parseInt(c);
+}
+
+function somarCartas(arr) {
+    let s = arr.reduce((a,c) => a + valorCarta(c), 0);
+    let ases = arr.filter(c => c === 'A').length;
+    while(s > 21 && ases-- > 0) s -= 10;
+    return s;
+}
+
+function iniciarBJ(val) {
+    apostaBJ = val;
+    cartasJogador = []; cartasMesa = [];
+    cartasJogador.push(baralho[Math.floor(Math.random()*13)]);
+    cartasJogador.push(baralho[Math.floor(Math.random()*13)]);
+    cartasMesa.push(baralho[Math.floor(Math.random()*13)]);
+    cartasMesa.push(baralho[Math.floor(Math.random()*13)]);
+    jogoAtivoBJ = true;
+    document.getElementById("btnPedir").classList.remove("escondido");
+    document.getElementById("btnParar").classList.remove("escondido");
+    document.getElementById("resBJ").textContent = "";
+    atualizarBJ();
+    valorJ = somarCartas(cartasJogador);
+    if(valorJ === 21) parar();
+}
+
+function atualizarBJ() {
+    document.getElementById("cJ").innerHTML = cartasJogador.map(c=>`<div class="carta">${c}</div>`).join("");
+    document.getElementById("pJ").textContent = somarCartas(cartasJogador);
+    document.getElementById("cC").innerHTML = jogoAtivoBJ 
+        ? `<div class="carta">${cartasMesa[0]}</div><div class="carta virada">?</div>`
+        : cartasMesa.map(c=>`<div class="carta">${c}</div>`).join("");
+    document.getElementById("pC").textContent = jogoAtivoBJ ? valorCarta(cartasMesa[0]) : somarCartas(cartasMesa);
+}
+
+function pedir() {
+    if(!jogoAtivoBJ) return;
+    cartasJogador.push(baralho[Math.floor(Math.random()*13)]);
+    valorJ = somarCartas(cartasJogador);
+    atualizarBJ();
+    if(valorJ > 21) {
+        document.getElementById("resBJ").textContent = "💥 Estourou! Perdeu!";
+        usuario.saldo -= apostaBJ; atualizarSaldo(); salvar();
+        jogoAtivoBJ = false;
+        document.getElementById("btnPedir").classList.add("escondido");
+        document.getElementById("btnParar").classList.add("escondido");
+    } else if(valorJ === 21) parar();
+}
+
+function parar() {
+    if(!jogoAtivoBJ) return;
+    jogoAtivoBJ = false;
+    document.getElementById("btnPedir").classList.add("escondido");
+    document.getElementById("btnParar").classList.add("escondido");
+    valorM = somarCartas(cartasMesa);
+    while(valorM < 17) {
+        cartasMesa.push(baralho[Math.floor(Math.random()*13)]);
+        valorM = somarCartas(cartasMesa);
+    }
+    atualizarBJ();
+    let res = "";
+    if(valorM > 21 || valorJ > valorM) {
+        res = `✅ Ganhou! +R$ ${apostaBJ.toFixed(2)}`;
+        usuario.saldo += apostaBJ;
+    } else if(valorJ < valorM) {
+        res = "❌ Perdeu!";
+        usuario.saldo -= apostaBJ;
+    } else {
+        res = "🤝 Empate!";
+    }
+    document.getElementById("resBJ").textContent = res;
+    atualizarSaldo(); salvar();
+}
+
+let minas = [], reveladas = [], valorApostaM = 0, multM = 1.00;
+
+function iniciarMines() {
+    valorApostaM = parseFloat(document.getElementById("apostaM").value);
+    if(!valorApostaM || valorApostaM > usuario.saldo) { alert("Valor inválido!"); return; }
+    usuario.saldo -= valorApostaM; atualizarSaldo(); salvar();
+    minas = Array(25).fill(false);
+    for(let i=0; i<3; i++) {
+        let p;
+        do { p = Math.floor(Math.random()*25); } while(minas[p]);
+        minas[p] = true;
+    }
+    reveladas = []; multM = 1.00;
+    document.getElementById("mult").textContent = multM.toFixed(2)+"x";
+    document.getElementById("btnRetirar").classList.remove("escondido");
+    desenharGrade();
+}
+
+function desenharGrade() {
+    const g = document.getElementById("grade");
+    g.innerHTML = "";
+    for(let i=0; i<25; i++) {
+        const cel = document.createElement("div");
+        cel.className = "mina-celula";
+        if(reveladas.includes(i)) {
+            cel.classList.add(minas[i] ? "bomba" : "estrela");
+            cel.textContent = minas[i] ? "💣" : "💎";
+        } else {
+            cel.textContent = "❓";
+            cel.onclick = () => revelarMina(i);
+        }
+        g.appendChild(cel);
+    }
+}
+
+function revelarMina(i) {
+    if(reveladas.includes(i)) return;
+    reveladas.push(i);
+    if(minas[i]) {
+        desenharGrade();
+        document.getElementById("mult").textContent = "0.00x";
+        document.getElementById("btnRetirar").classList.add("escondido");
+        alert("💥 BOMBA! Perdeu!");
+    } else {
+        multM *= 1.15;
+        document.getElementById("mult").textContent = multM.toFixed(2)+"x";
+        desenharGrade();
+    }
+}
+
+function retirar() {
+    const ganho = valorApostaM * multM;
+    usuario.saldo += ganho;
+    atualizarSaldo(); salvar();
+    alert(`✅ Retirou! Ganhou R$ ${ganho.toFixed(2)}!`);
+    document.getElementById("btnRetirar").classList.add("escondido");
+    fechar("modalMines");
+}
+
+const simbolosSlots = ["🍒","🍋","🍊","🍇","🔔","⭐","💎"];
+
+function girarSlots() {
+    const aposta = parseFloat(document.getElementById("apostaS").value);
+    if(!aposta || aposta > usuario.saldo) { alert("Valor inválido!"); return; }
+    usuario.saldo -= aposta; atualizarSaldo();
+
+    const s1 = simbolosSlots[Math.floor(Math.random()*simbolosSlots.length)];
+    const s2 = simbolosSlots[Math.floor(Math.random()*simbolosSlots.length)];
+    const s3 = simbolosSlots[Math.floor(Math.random()*simbolosSlots.length)];
+
+    document.getElementById("s1").textContent = s1;
+    document.getElementById("s2").textContent = s2;
+    document.getElementById("s3").textContent = s3;
+
+    let ganho = 0;
+    if(s1 === s2 && s2 === s3) {
+        ganho = aposta * 10;
+    } else if(s1 === s2 || s2 === s3 || s1 === s3) {
+        ganho = aposta * 2;
+    }
+
+    if(ganho > 0) {
+        usuario.saldo += ganho;
+        document.getElementById("resS").textContent = `✅ Ganhou R$ ${ganho.toFixed(2)}!`;
+    } else {
+        document.getElementById("resS").textContent = "❌ Perdeu!";
+    }
+    atualizarSaldo(); salvar();
+}
+
+function comprarRaspa() {
+    const aposta = parseFloat(document.getElementById("apostaRaspa").value);
+    if(!aposta || aposta > usuario.saldo) { alert("Valor inválido!"); return; }
+    usuario.saldo -= aposta; atualizarSaldo();
+
+    const premio = simbolosSlots[Math.floor(Math.random()*simbolosSlots.length)];
+    const qtd = 3 + Math.floor(Math.random()*4);
+    const vals = [];
+    for(let i=0; i<9; i++) {
+        vals.push(i < qtd ? premio : simbolosSlots[Math.floor(Math.random()*simbolosSlots.length)]);
+    }
+    vals.sort(() => Math.random() - 0.5);
+
+    const area = document.getElementById("areaR");
+    area.innerHTML = "";
+    let reveladosR = 0;
+    vals.forEach((v, i) => {
+        const b = document.createElement("div");
+        b.className = "raspa-bloco";
+        b.textContent = "❓";
+        b.onclick = () => {
+            b.textContent = v;
+            b.classList.add("revelado");
+            b.onclick = null;
+            reveladosR++;
+            if(reveladosR === 9) {
+                const contagem = {};
+                vals.forEach(s => contagem[s] = (contagem[s]||0)+1);
+                let ganhouR = false;
+                for(let s in contagem) if(contagem[s] >= 3) ganhouR = true;
+                if(ganhouR) {
+                    const ganhoR = aposta * 5;
+                    usuario.saldo += ganhoR;
+                    document.getElementById("resR").textContent = `✅ Ganhou R$ ${ganhoR.toFixed(2)}!`;
+                } else {
+                    document.getElementById("resR").textContent = "❌ Sem sorte!";
+                }
+                atualizarSaldo(); salvar();
+            }
+        };
+        area.appendChild(b);
+    });
+}
+
+window.onload = carregar;
+</script>
+</body>
+</html>
